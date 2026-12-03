@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Renovar Token MAX</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0f172a;color:#e2e8f0;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:1.5rem}
+#msg{font-size:1.1rem;line-height:1.8}
+.ok{color:#4ade80;font-size:1.3rem;font-weight:600;margin-bottom:.4rem}
+.err{color:#f87171;margin-bottom:.8rem}
+.dim{color:#94a3b8}
+button{margin-top:1rem;padding:.6rem 1.5rem;background:#334155;color:#e2e8f0;border:none;border-radius:.5rem;font-size:1rem;cursor:pointer}
+button:hover{background:#475569}
+</style>
+</head>
+<body>
+<div id="msg"><span class="dim">Aguardando dados do MAX&hellip;</span></div>
+<script>
+(function(){
+  var ALLOWED = 'https://ams-dsc.max.tkelevator.com';
+  var HOOK    = 'https://n8n.srv1610251.hstgr.cloud/webhook/gn-max-renovar';
+  var done    = false;
+  var el      = document.getElementById('msg');
+
+  var timer = setTimeout(function(){
+    if (!done) {
+      done = true;
+      el.innerHTML = '<div class="err">N\u00e3o recebi os dados do MAX.</div>'
+        + '<div class="dim">Feche esta janela e clique de novo no favor'
+        + 'ito com a aba do MAX aberta.</div>';
+    }
+  }, 10000);
+
+  function fmt(iso) {
+    try {
+      var d = new Date(iso);
+      var dd = String(d.getDate()).padStart(2,'0');
+      var mm = String(d.getMonth()+1).padStart(2,'0');
+      var hh = String(d.getHours()).padStart(2,'0');
+      var mi = String(d.getMinutes()).padStart(2,'0');
+      return dd+'/'+mm+' \u00e0s '+hh+':'+mi;
+    } catch(e){ return iso || ''; }
+  }
+
+  window.addEventListener('message', function(ev){
+    if (done) return;
+    if (ev.origin !== ALLOWED) return;
+    if (!ev.data || ev.data.tipo !== 'gn-max-renovar') return;
+    done = true;
+    clearTimeout(timer);
+
+    try { ev.source.postMessage({tipo:'gn-max-renovar-ok'}, ev.origin); } catch(e){}
+
+    el.innerHTML = '<span class="dim">Renovando\u2026</span>';
+
+    var body = JSON.stringify({
+      chave:        ev.data.chave        || '',
+      refreshToken: ev.data.refreshToken || '',
+      emitidoEm:    ev.data.emitidoEm    || ''
+    });
+
+    fetch(HOOK, {method:'POST', headers:{'Content-Type':'application/json'}, body:body})
+      .then(function(r){ return r.json(); })
+      .then(function(r){
+        if (r && r.ok) {
+          el.innerHTML = '<div class="ok">Token do MAX renovado.</div>'
+            + '<div class="dim">Vale at\u00e9 ' + fmt(r.validoAte) + '.</div>';
+          setTimeout(function(){ window.close(); }, 5000);
+        } else {
+          var msg = (r && r.erro) ? r.erro : 'erro desconhecido';
+          el.innerHTML = '<div class="err">' + msg + '</div>'
+            + '<button onclick="window.close()">Fechar</button>';
+        }
+      })
+      .catch(function(){
+        el.innerHTML = '<div class="err">Falha na conex\u00e3o com o servidor.</div>'
+          + '<button onclick="window.close()">Fechar</button>';
+      });
+  });
+})();
+</script>
+</body>
+</html>

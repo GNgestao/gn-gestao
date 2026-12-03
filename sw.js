@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gn-gestao-20261126b';
+const CACHE_NAME = 'gn-gestao-20261203a';
 const PRECACHE_URLS = ['/gn-gestao/index.html', '/gn-gestao/manifest.json'];
 const N8N_ORIGIN = 'https://n8n.srv1610251.hstgr.cloud';
 
@@ -30,6 +30,12 @@ self.addEventListener('fetch', function(event){
     event.respondWith(
       fetch(req).catch(function(){ return caches.match(req); })
     );
+    return;
+  }
+
+  // Network-first para max-renovar.html (nunca servir do cache)
+  if(url.pathname.includes('max-renovar')){
+    event.respondWith(fetch(req));
     return;
   }
 
