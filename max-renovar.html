@@ -7,31 +7,28 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#0f172a;color:#e2e8f0;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:1.5rem}
-#msg{font-size:1.1rem;line-height:1.8}
+#msg{font-size:1.1rem;line-height:1.9}
+.destaque{color:#38bdf8;font-size:1.35rem;font-weight:700;margin-bottom:.5rem}
 .ok{color:#4ade80;font-size:1.3rem;font-weight:600;margin-bottom:.4rem}
 .err{color:#f87171;margin-bottom:.8rem}
-.dim{color:#94a3b8}
+.dim{color:#94a3b8;font-size:.95rem}
+kbd{display:inline-block;background:#1e293b;border:1px solid #475569;border-radius:.3rem;padding:.1rem .45rem;font-size:1.1rem;font-family:monospace}
 button{margin-top:1rem;padding:.6rem 1.5rem;background:#334155;color:#e2e8f0;border:none;border-radius:.5rem;font-size:1rem;cursor:pointer}
 button:hover{background:#475569}
 </style>
 </head>
 <body>
-<div id="msg"><span class="dim">Aguardando dados do MAX&hellip;</span></div>
+<div id="msg">
+  <div class="destaque">Aperte <kbd>Ctrl</kbd>+<kbd>V</kbd> nesta janela<br>para renovar o token do MAX.</div>
+  <div class="dim" style="margin-top:.6rem">Ou clique no bot\u00e3o abaixo:</div>
+  <button id="btnColar">Colar</button>
+</div>
 <script>
 (function(){
   var ALLOWED = 'https://ams-dsc.max.tkelevator.com';
   var HOOK    = 'https://n8n.srv1610251.hstgr.cloud/webhook/gn-max-renovar';
   var done    = false;
   var el      = document.getElementById('msg');
-
-  var timer = setTimeout(function(){
-    if (!done) {
-      done = true;
-      el.innerHTML = '<div class="err">N\u00e3o recebi os dados do MAX.</div>'
-        + '<div class="dim">Feche esta janela e clique de novo no favor'
-        + 'ito com a aba do MAX aberta.</div>';
-    }
-  }, 10000);
 
   function fmt(iso) {
     try {
@@ -44,21 +41,26 @@ button:hover{background:#475569}
     } catch(e){ return iso || ''; }
   }
 
-  window.addEventListener('message', function(ev){
+  function limparClipboard() {
+    try { navigator.clipboard.writeText(''); } catch(e){}
+  }
+
+  function processar(dados) {
     if (done) return;
-    if (ev.origin !== ALLOWED) return;
-    if (!ev.data || ev.data.tipo !== 'gn-max-renovar') return;
+    if (!dados || dados.tipo !== 'gn-max-renovar' || !dados.chave || !dados.refreshToken) {
+      el.innerHTML = '<div class="err">Isso n\u00e3o parece ser o token do MAX.</div>'
+        + '<div class="dim">Volte ao MAX, clique no favor'
+        + 'ito e aperte Ctrl+V aqui.</div>';
+      return;
+    }
     done = true;
-    clearTimeout(timer);
-
-    try { ev.source.postMessage({tipo:'gn-max-renovar-ok'}, ev.origin); } catch(e){}
-
+    limparClipboard();
     el.innerHTML = '<span class="dim">Renovando\u2026</span>';
 
     var body = JSON.stringify({
-      chave:        ev.data.chave        || '',
-      refreshToken: ev.data.refreshToken || '',
-      emitidoEm:    ev.data.emitidoEm    || ''
+      chave:        dados.chave        || '',
+      refreshToken: dados.refreshToken || '',
+      emitidoEm:    dados.emitidoEm    || ''
     });
 
     fetch(HOOK, {method:'POST', headers:{'Content-Type':'application/json'}, body:body})
@@ -78,6 +80,43 @@ button:hover{background:#475569}
         el.innerHTML = '<div class="err">Falha na conex\u00e3o com o servidor.</div>'
           + '<button onclick="window.close()">Fechar</button>';
       });
+  }
+
+  function tentarParsear(texto) {
+    try { return JSON.parse(texto); } catch(e){ return null; }
+  }
+
+  // Recebimento por Ctrl+V (paste)
+  document.addEventListener('paste', function(ev){
+    if (done) return;
+    var texto = ev.clipboardData && ev.clipboardData.getData('text');
+    if (!texto) return;
+    var dados = tentarParsear(texto);
+    processar(dados);
+  });
+
+  // Botão "Colar" (usa clipboard API — Chrome pode pedir permissão)
+  document.getElementById('btnColar').addEventListener('click', function(){
+    if (done) return;
+    if (!navigator.clipboard || !navigator.clipboard.readText) {
+      el.innerHTML = '<div class="err">Use Ctrl+V nesta janela.</div>';
+      return;
+    }
+    navigator.clipboard.readText().then(function(texto){
+      var dados = tentarParsear(texto);
+      processar(dados);
+    }).catch(function(){
+      el.innerHTML = '<div class="err">Permiss\u00e3o negada. Use Ctrl+V.</div>';
+    });
+  });
+
+  // Recebimento por postMessage (caso funcione — COOP pode bloquear)
+  window.addEventListener('message', function(ev){
+    if (done) return;
+    if (ev.origin !== ALLOWED) return;
+    if (!ev.data || ev.data.tipo !== 'gn-max-renovar') return;
+    try { ev.source.postMessage({tipo:'gn-max-renovar-ok'}, ev.origin); } catch(e){}
+    processar(ev.data);
   });
 })();
 </script>
