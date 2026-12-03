@@ -30,17 +30,6 @@ button:hover{background:#475569}
   var done    = false;
   var el      = document.getElementById('msg');
 
-  function fmt(iso) {
-    try {
-      var d = new Date(iso);
-      var dd = String(d.getDate()).padStart(2,'0');
-      var mm = String(d.getMonth()+1).padStart(2,'0');
-      var hh = String(d.getHours()).padStart(2,'0');
-      var mi = String(d.getMinutes()).padStart(2,'0');
-      return dd+'/'+mm+' \u00e0s '+hh+':'+mi;
-    } catch(e){ return iso || ''; }
-  }
-
   function limparClipboard() {
     try { navigator.clipboard.writeText(''); } catch(e){}
   }
@@ -67,8 +56,9 @@ button:hover{background:#475569}
       .then(function(r){ return r.json(); })
       .then(function(r){
         if (r && r.ok) {
+          var ate = (r.validoAte && String(r.validoAte).trim()) || '';
           el.innerHTML = '<div class="ok">Token do MAX renovado.</div>'
-            + '<div class="dim">Vale at\u00e9 ' + fmt(r.validoAte) + '.</div>';
+            + (ate ? '<div class="dim">Vale at\u00e9 ' + ate + '.</div>' : '');
           setTimeout(function(){ window.close(); }, 5000);
         } else {
           var msg = (r && r.erro) ? r.erro : 'erro desconhecido';
