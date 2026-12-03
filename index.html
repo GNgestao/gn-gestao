@@ -12356,6 +12356,7 @@ function enterMax(){
   });
   var s = document.getElementById('screenMax'); if(s) s.style.display = 'block';
   maxCarregarHistorico();
+  if (typeof criticosInit === 'function') criticosInit();
 }
 
 function backFromMax(){
@@ -13435,6 +13436,39 @@ async function invAtualizarCambio(){
       </div>
     </div>
 
+    <!-- Elevadores Críticos -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;color:#F5F0FF;margin-bottom:.75rem;">Elevadores Críticos</div>
+
+      <!-- Adicionar -->
+      <div style="display:flex;gap:.5rem;margin-bottom:.7rem;">
+        <input id="criticosInputUnitId" type="number" placeholder="Unit ID (ex: 99052)" style="flex:1;background:#1e293b;border:1px solid rgba(56,189,248,.25);border-radius:.4rem;padding:.4rem .7rem;color:#e2e8f0;font-size:.88rem;outline:none;font-family:'DM Sans',sans-serif;" onkeydown="if(event.key==='Enter') criticosAdicionar()" />
+        <button id="criticosBtnAdicionar" onclick="criticosAdicionar()" style="background:rgba(56,189,248,.2);color:#38bdf8;border:1px solid rgba(56,189,248,.35);border-radius:.4rem;padding:.4rem .9rem;cursor:pointer;font-size:.85rem;white-space:nowrap;">+ Adicionar</button>
+      </div>
+
+      <!-- Lista -->
+      <div id="criticosLista" style="margin-bottom:.9rem;">
+        <div style="color:rgba(56,189,248,.5);font-size:.85rem;">Carregando&hellip;</div>
+      </div>
+
+      <!-- Analisar -->
+      <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:.7rem;">
+        <select id="criticosHorasSel" style="background:#1e293b;border:1px solid rgba(56,189,248,.25);border-radius:.4rem;padding:.35rem .6rem;color:#e2e8f0;font-size:.85rem;cursor:pointer;">
+          <option value="24">Últimas 24h</option>
+          <option value="48">Últimas 48h</option>
+          <option value="72">Últimas 72h</option>
+          <option value="168">Últimos 7 dias</option>
+        </select>
+        <button id="criticosBtnAnalisar" onclick="criticosAnalisar()" style="background:rgba(56,189,248,.2);color:#38bdf8;border:1px solid rgba(56,189,248,.35);border-radius:.4rem;padding:.4rem .9rem;cursor:pointer;font-size:.85rem;">🔎 Analisar agora</button>
+        <button id="criticosBtnExportarPdf" onclick="criticosExportarPdf()" style="display:none;background:rgba(251,191,36,.15);color:#fbbf24;border:1px solid rgba(251,191,36,.35);border-radius:.4rem;padding:.4rem .9rem;cursor:pointer;font-size:.85rem;">📄 Exportar PDF</button>
+      </div>
+
+      <!-- Resultados -->
+      <div id="criticosResultados"></div>
+    </div>
+
+    <hr style="border:none;border-top:1px solid rgba(56,189,248,.12);margin-bottom:1.2rem;">
+
     <!-- Histórico de Consultas -->
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;">
       <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;color:#F5F0FF;">Histórico de Consultas</div>
@@ -13447,4 +13481,5 @@ async function invAtualizarCambio(){
   </div>
 </div>
 
+<script src="criticos.js"></script>
 </body>
