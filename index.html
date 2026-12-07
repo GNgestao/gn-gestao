@@ -12554,6 +12554,16 @@ async function maxExcluirRegistro(reg, wrapEl){
 var _maxRelAtual = null;
 var _maxComparativoReg = null;
 
+function fmtChamados(c){
+  if(!c) return '📞 Último chamado: sem registro';
+  if(c.status==='sem_chamados') return '📞 sem chamados no período';
+  if(c.status==='sem_registro') return '📞 Último chamado: sem registro';
+  var qtdStr = c.qtd===1 ? '1 chamado' : c.qtd+' chamados';
+  var ultStr = '';
+  if(c.ultimo){ var pts=c.ultimo.split('-'); ultStr=' · último em '+pts[2]+'/'+pts[1]; }
+  return '📞 '+qtdStr+ultStr;
+}
+
 function maxAbrirRelatorio(reg){
   try {
     _maxRelAtual = reg;
@@ -12581,6 +12591,8 @@ function maxAbrirRelatorio(reg){
       elObs.style.display = reg.observacao ? 'block' : 'none';
       elObs.textContent   = reg.observacao ? '📝 ' + reg.observacao : '';
     }
+    var elChamados = document.getElementById('maxRelChamados');
+    if(elChamados) elChamados.textContent = fmtChamados(reg.chamados);
 
     var listEl = document.getElementById('maxRelLista');
     if(listEl){
@@ -12822,6 +12834,8 @@ function maxAbrirComparativo(reg){
   // Observação
   var elObs = document.getElementById('maxRelObservacao');
   if (elObs) { elObs.style.display = reg.observacao ? 'block' : 'none'; elObs.textContent = reg.observacao ? '📝 ' + reg.observacao : ''; }
+  var elCh = document.getElementById('maxRelChamados');
+  if (elCh) elCh.textContent = fmtChamados(reg.chamados);
 
   // Label do gráfico
   var lbl = document.getElementById('maxChartLabel');
@@ -13064,7 +13078,7 @@ function maxExportarComparativoPDF(reg){
     + '</head><body>'
     + '<table class="lt"><thead><tr><td style="height:12mm;padding:0;border:none;"></td></tr></thead><tfoot><tr><td style="height:12mm;padding:0;border:none;"></td></tr></tfoot><tbody><tr><td style="padding:0;border:none;">'
     + '<h2 style="color:#4c1d95;border-bottom:2px solid #7c3aed;padding-bottom:4px;margin-bottom:2px;font-size:14px;">Comparativo de Falhas — Elevador ' + reg.unitId + '</h2>'
-    + '<p style="color:#6b7280;margin-bottom:2px;font-size:9px;">Gerado em ' + dt.toLocaleString('pt-BR') + ' &nbsp;|&nbsp; Períodos: ' + rotulos.join(' / ') + ' &nbsp;|&nbsp; TK Elevator Recife</p>'
+    + '<p style="color:#6b7280;margin-bottom:2px;font-size:9px;">Gerado em ' + dt.toLocaleString('pt-BR') + ' &nbsp;|&nbsp; Períodos: ' + rotulos.join(' / ') + ' &nbsp;|&nbsp; ' + fmtChamados(reg.chamados) + ' &nbsp;|&nbsp; TK Elevator Recife</p>'
     + (avisoObs ? '<p style="color:#6b7280;font-style:italic;font-size:9px;margin:0 0 5px;">' + avisoObs + '</p>' : '')
     + cardsHtmlPDF
     + (chartImgTag ? '<h3 style="color:#5b21b6;margin:.3rem 0 .15rem;font-size:12px;">Ocorrências por período</h3>' + chartImgTag : '')
@@ -13299,7 +13313,7 @@ function maxExportarPDF(){
     +'</style></head><body>'
     +'<table class="lt"><thead><tr><td style="height:12mm;padding:0;border:none;"></td></tr></thead><tfoot><tr><td style="height:12mm;padding:0;border:none;"></td></tr></tfoot><tbody><tr><td style="padding:0;border:none;">'
     +'<h1>Relatório de Falhas — Elevador '+maxEsc(reg.unitId)+'</h1>'
-    +(function(){var pl;if(reg.periodoInicio&&reg.periodoFim){var fR=function(iso){var d=new Date(iso);var r=new Date(d.getTime()-3*3600000);var p=function(n){return String(n).padStart(2,'0');};return p(r.getUTCDate())+'/'+p(r.getUTCMonth()+1)+'/'+r.getUTCFullYear()+' '+p(r.getUTCHours())+':'+p(r.getUTCMinutes());};pl=fR(reg.periodoInicio)+' a '+fR(reg.periodoFim);}else{pl=reg.horasPeriodo+'h';}return'<div class="meta">Análise: '+dtStr+' &nbsp;·&nbsp; Período: '+pl+'</div>';})()
+    +(function(){var pl;if(reg.periodoInicio&&reg.periodoFim){var fR=function(iso){var d=new Date(iso);var r=new Date(d.getTime()-3*3600000);var p=function(n){return String(n).padStart(2,'0');};return p(r.getUTCDate())+'/'+p(r.getUTCMonth()+1)+'/'+r.getUTCFullYear()+' '+p(r.getUTCHours())+':'+p(r.getUTCMinutes());};pl=fR(reg.periodoInicio)+' a '+fR(reg.periodoFim);}else{pl=reg.horasPeriodo+'h';}return'<div class="meta">Análise: '+dtStr+' &nbsp;·&nbsp; Período: '+pl+' &nbsp;·&nbsp; '+fmtChamados(reg.chamados)+'</div>';})()
 
     +'<div class="stats">'
     +'<div class="sc"><div class="v">'+falhas.length+'</div><div class="l">Tipos de falha</div></div>'
@@ -13387,6 +13401,7 @@ async function invAtualizarCambio(){
           <span id="maxRelDataHora"></span> &nbsp;·&nbsp; Período: <span id="maxRelPeriodo"></span> &nbsp;·&nbsp; <span id="maxRelTotal" style="color:#38bdf8;font-weight:700;"></span> tipos de falha
         </div>
         <div id="maxRelObservacao" style="display:none;font-size:.78rem;color:rgba(255,215,0,.8);margin-top:.35rem;font-style:italic;"></div>
+        <div id="maxRelChamados" style="font-size:.74rem;color:rgba(255,255,255,.5);margin-top:.2rem;"></div>
       </div>
       <div style="display:flex;gap:.5rem;align-items:center;">
         <button onclick="maxExportarPDF()" style="background:rgba(56,189,248,.18);color:#38bdf8;border:1px solid rgba(56,189,248,.4);border-radius:8px;padding:.4rem .9rem;cursor:pointer;font-size:.78rem;font-family:'DM Sans',sans-serif;">📄 Exportar PDF</button>

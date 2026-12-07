@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gn-gestao-20261203d';
+const CACHE_NAME = 'gn-gestao-20261207';
 const PRECACHE_URLS = ['/gn-gestao/index.html', '/gn-gestao/manifest.json', '/gn-gestao/criticos.js'];
 const N8N_ORIGIN = 'https://n8n.srv1610251.hstgr.cloud';
 
