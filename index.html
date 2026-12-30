@@ -9941,8 +9941,8 @@ var GE_REGRAS = {
   'George':          { pode:[{s:'SPO',dias:['DOM']},{s:'RHP',dias:['DOM'],turno:2}], titular:['SPO','RHP'] },
   'Durval':          { pode:[{s:'NTF',dias:['SAB']},{s:'RHP',dias:['DOM'],turno:2},{s:'NTF',dias:['DOM']}], titular:['RHP','NTF'] },
   'Luciano':         { pode:[{s:'SRM',dias:['SAB','DOM']},{s:'SPO',dias:['SAB','DOM']},{s:'RHP',dias:['SAB'],turno:1}], titular:['SPO','SRM'] },
-  'Laercio':         { pode:[{s:'SRM',dias:['SAB','DOM']}], titular:['SRM'] },
-  'Marcelo':         { pode:[{s:'SRM',dias:['SAB','DOM']}], titular:['SRM'] },
+  'Laercio':         { pode:[{s:'RHP',dias:['SAB','DOM']}], titular:[] },
+  'Marcelo':         { pode:[{s:'RHP',dias:['SAB','DOM']}], titular:[] },
   'Adriano Rog':     { pode:[], titular:[] },
 };
 
@@ -10378,6 +10378,8 @@ window.geGerarEscala = async function geGerarEscala(){
 
   var INICIO_ESCALA = '2026-06-13';
 
+  var apoioContadores = {Laercio:0, Marcelo:0, ultimo:'Marcelo'};
+
   while(d.getFullYear() === ano){
     var sabado = new Date(d);
     var domingo = new Date(d); domingo.setDate(domingo.getDate()+1);
@@ -10390,7 +10392,7 @@ window.geGerarEscala = async function geGerarEscala(){
     // So gera plantoes a partir de 13/06/2026
     if(sSab >= INICIO_ESCALA){
       var corFolga = geGetCorFDS(sSab);
-      plantoes = geAlocarPlantoes(sSab, sDom, corFolga, feriasList, sabado, NTF_SAB_INICIO);
+      plantoes = geAlocarPlantoes(sSab, sDom, corFolga, feriasList, sabado, NTF_SAB_INICIO, apoioContadores);
     }
 
     semanas.push({ numSemana: numSemana, sabado: sSab, domingo: sDom, plantoes: plantoes });
@@ -10402,7 +10404,7 @@ window.geGerarEscala = async function geGerarEscala(){
 
 // geGrupoDisponivel — reservado para fase de regras
 
-function geAlocarPlantoes(sSab, sDom, corFolga, feriasList, dSab, NTF_SAB_INICIO){
+function geAlocarPlantoes(sSab, sDom, corFolga, feriasList, dSab, NTF_SAB_INICIO, apoioContadores){
   var tHumberto = GE_TECNICOS.find(function(t){ return t.nome==='Humberto'; });
   if(tHumberto) tHumberto._bloqueado = sSab < '2026-07-01';
 
@@ -10433,11 +10435,25 @@ function geAlocarPlantoes(sSab, sDom, corFolga, feriasList, dSab, NTF_SAB_INICIO
     plantoes.push({dia:dia, setor:setor, tecnico:nome, horario:horario});
   }
 
+  // Escolhe apoio (Laercio/Marcelo) para turno de RHP vago — entra por último
+  function escolherApoio(dia, turno){
+    var cands = ['Laercio','Marcelo'];
+    cands.sort(function(a,b){
+      var diff = apoioContadores[a] - apoioContadores[b];
+      if(diff !== 0) return diff;
+      return apoioContadores.ultimo === a ? 1 : -1;
+    });
+    for(var ci=0; ci<cands.length; ci++){
+      if(dispTec(cands[ci], dia, 'RHP', turno)) return cands[ci];
+    }
+    return null;
+  }
+
   // --- SABADO ---
 
-  // SRM sab — posto único 09:20–21:20 — Bruno titular, subs: Luciano, Alisson, Wellington, Humberto, Laercio, Marcelo
+  // SRM sab — posto único 09:20–21:20 — Bruno titular, subs: Luciano, Alisson, Wellington, Humberto
   var srm1 = null;
-  var candSRM1 = ['Bruno','Luciano','Alisson','Wellington','Humberto','Laercio','Marcelo'];
+  var candSRM1 = ['Bruno','Luciano','Alisson','Wellington','Humberto'];
   for(var i1=0;i1<candSRM1.length;i1++){
     if(dispTec(candSRM1[i1],'SAB','SRM',1)){ srm1=candSRM1[i1]; break; }
   }
@@ -10471,30 +10487,30 @@ function geAlocarPlantoes(sSab, sDom, corFolga, feriasList, dSab, NTF_SAB_INICIO
     if(ntfSab) add('SAB','NTF',ntfSab, GE_HORARIOS.NTF[1]);
   }
 
-  // RHP sab 1° turno — titulares: Elenildo, Charlington, Giliard; subs: Joaz, Diego, Rodolfo, Alisson, Luciano
+  // RHP sab 1° turno — titulares: Elenildo, Charlington, Giliard; subs: Joaz, Diego, Rodolfo, Alisson, Luciano; apoio: Laercio/Marcelo
   var rhp1 = null;
   var candidatos1 = ['Elenildo','Charlington','Giliard','Joaz','Diego','Rodolfo','Alisson','Luciano'];
   for(var i=0;i<candidatos1.length;i++){
     if(dispTec(candidatos1[i],'SAB','RHP',1)){ rhp1=candidatos1[i]; break; }
   }
+  if(!rhp1){ var ap1=escolherApoio('SAB',1); if(ap1){ rhp1=ap1; apoioContadores[ap1]++; apoioContadores.ultimo=ap1; } }
   add('SAB','RHP',rhp1||'', GE_HORARIOS.RHP[1]);
 
-  // RHP sab 2° turno — titulares: Tone, subs: Joaz, Rodolfo, Diego
+  // RHP sab 2° turno — titulares: Tone, subs: Joaz, Rodolfo, Diego; apoio: Laercio/Marcelo
   var rhp2 = null;
   var candidatos2 = ['Tone','Joaz','Rodolfo','Diego'];
   for(var j=0;j<candidatos2.length;j++){
     if(dispTec(candidatos2[j],'SAB','RHP',2)){ rhp2=candidatos2[j]; break; }
   }
+  if(!rhp2){ var ap2=escolherApoio('SAB',2); if(ap2){ rhp2=ap2; apoioContadores[ap2]++; apoioContadores.ultimo=ap2; } }
   add('SAB','RHP',rhp2||'', GE_HORARIOS.RHP[2]);
 
   // --- DOMINGO ---
-  // SRM dom — posto único 09:20–21:20 — Klebson Andrade titular, subs: Luciano, Adriano Fran, Laercio, Marcelo
+  // SRM dom — posto único 09:20–21:20 — Klebson Andrade titular, subs: Luciano, Adriano Fran
   var srmD = null;
   if(dispTec('Klebson Andrade','DOM','SRM',1)) srmD='Klebson Andrade';
   else if(dispTec('Luciano','DOM','SRM',1)) srmD='Luciano';
   else if(dispTec('Adriano Fran','DOM','SRM',1)) srmD='Adriano Fran';
-  else if(dispTec('Laercio','DOM','SRM',1)) srmD='Laercio';
-  else if(dispTec('Marcelo','DOM','SRM',1)) srmD='Marcelo';
   add('DOM','SRM',srmD||'', GE_HORARIOS.SRM.dom);
 
   // SPO dom — Klebson Andrade (alternativa), Adriano Fran, George, Luciano
@@ -10505,20 +10521,22 @@ function geAlocarPlantoes(sSab, sDom, corFolga, feriasList, dSab, NTF_SAB_INICIO
   else if(dispTec('Luciano','DOM','SPO',1)) spoD='Luciano';
   add('DOM','SPO',spoD||'', GE_HORARIOS.SPO[1]);
 
-  // RHP dom 1° turno — Elenildo titular, subs: Joaz, Tone, Rodolfo, Diego
+  // RHP dom 1° turno — Elenildo titular, subs: Joaz, Tone, Rodolfo, Diego; apoio: Laercio/Marcelo
   var rhpD1 = null;
   var candD1 = ['Elenildo','Joaz','Tone','Rodolfo','Diego'];
   for(var k=0;k<candD1.length;k++){
     if(dispTec(candD1[k],'DOM','RHP',1)){ rhpD1=candD1[k]; break; }
   }
+  if(!rhpD1){ var apD1=escolherApoio('DOM',1); if(apD1){ rhpD1=apD1; apoioContadores[apD1]++; apoioContadores.ultimo=apD1; } }
   add('DOM','RHP',rhpD1||'', GE_HORARIOS.RHP[1]);
 
-  // RHP dom 2° turno — George titular, sub: Durval, Adriano Fran
+  // RHP dom 2° turno — George titular, sub: Durval, Adriano Fran; apoio: Laercio/Marcelo
   var rhpD2 = null;
   var candD2 = ['George','Durval','Adriano Fran'];
   for(var l=0;l<candD2.length;l++){
     if(dispTec(candD2[l],'DOM','RHP',2)){ rhpD2=candD2[l]; break; }
   }
+  if(!rhpD2){ var apD2=escolherApoio('DOM',2); if(apD2){ rhpD2=apD2; apoioContadores[apD2]++; apoioContadores.ultimo=apD2; } }
   add('DOM','RHP',rhpD2||'', GE_HORARIOS.RHP[2]);
 
   // NTF dom — Rodrigo titular, sub: Durval
