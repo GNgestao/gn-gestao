@@ -9906,7 +9906,7 @@ var GE_TECNICOS = [
   {nome:'Joaz',             grupo:'azul',    matricula:'55004915', ativo:true},
   {nome:'Tone',             grupo:'azul',    matricula:'55021085', ativo:true},
   {nome:'Rodolfo',          grupo:'azul',    matricula:'55000585', ativo:true},
-  {nome:'Maurilio',         grupo:'azul',    matricula:'55021243', ativo:true},
+  {nome:'Maurilio',         grupo:'azul',    matricula:'55021243', ativo:false},
   {nome:'Bruno',            grupo:'verde',   matricula:'55006085', ativo:true},
   {nome:'Diego',            grupo:'verde',   matricula:'55019788', ativo:true},
   {nome:'Paulo Andre',      grupo:'verde',   matricula:'55015783', ativo:true},
@@ -9914,36 +9914,36 @@ var GE_TECNICOS = [
   {nome:'Durval',           grupo:'verde',   matricula:'55004902', ativo:true},
   {nome:'Luciano',          grupo:'verde',   matricula:'55012623', ativo:true},
   {nome:'Antonio Amaro',    grupo:'verde',   matricula:'55007813', ativo:true},
-  {nome:'Laercio',          grupo:'fixo',    matricula:'55012128', ativo:true},
-  {nome:'Marcelo',          grupo:'fixo',    matricula:'55015003', ativo:true},
-  {nome:'Adriano Rog',      grupo:'fixo',    matricula:'55013039', ativo:true},
+  {nome:'Laercio',          grupo:'azul',    matricula:'55012128', ativo:true},
+  {nome:'Marcelo',          grupo:'laranja', matricula:'55015003', ativo:true},
+  {nome:'Adriano Rog',      grupo:'fixo',    matricula:'55013039', ativo:false},
 ];
 
 // Regras por tecnico: pode[], nunca[], titular[]
 var GE_REGRAS = {
   'Giliard':         { pode:[{s:'SBV',dias:['SAB']},{s:'SPO',dias:['SAB']},{s:'RHP',dias:['SAB','DOM']},{s:'NTF',dias:['SAB']}], titular:['RHP','SPO'] },
-  'Humberto':        { pode:[{s:'SRM',dias:['SAB'],turno:2},{s:'RHP',dias:['SAB']}], titular:['SRM'] },
+  'Humberto':        { pode:[{s:'SRM',dias:['SAB']},{s:'RHP',dias:['SAB']}], titular:['SRM'] },
   'Klebson Ramos':   { pode:[{s:'SPO',dias:['SAB']}], titular:['SPO'] },
   'Elenildo':        { pode:[{s:'RHP',dias:['SAB','DOM'],turno:1},{s:'NTF',dias:['SAB']}], titular:['RHP'] },
   'Klebson Andrade': { pode:[{s:'SRM',dias:['DOM']},{s:'SPO',dias:['DOM']}], titular:['SRM','SPO'] },
   'Charlington':     { pode:[{s:'SPO',dias:['SAB']},{s:'RHP',dias:['SAB'],turno:1}], titular:['RHP'] },
   'Rodrigo':         { pode:[{s:'NTF',dias:['DOM']}], titular:['NTF'] },
   'Edvaldo':         { pode:[{s:'SRM',dias:['SAB']}], titular:['SRM'], ativo:false },
-  'Wellington':      { pode:[{s:'SPO',dias:['SAB']},{s:'SRM',dias:['SAB'],turno:1},{s:'SRM',dias:['SAB'],turno:2}], titular:['SPO'] },
-  'Alisson':         { pode:[{s:'SRM',dias:['SAB'],turno:1},{s:'SRM',dias:['SAB','DOM'],turno:2},{s:'SPO',dias:['SAB','DOM']},{s:'SBV',dias:['SAB']},{s:'ERM',dias:['SAB']},{s:'TRF',dias:['SAB']},{s:'RHP',dias:['SAB'],turno:1}], evitar:['RHP'], titular:['SRM'] },
+  'Wellington':      { pode:[{s:'SPO',dias:['SAB']},{s:'SRM',dias:['SAB']}], titular:['SPO'] },
+  'Alisson':         { pode:[{s:'SRM',dias:['SAB','DOM']},{s:'SPO',dias:['SAB','DOM']},{s:'SBV',dias:['SAB']},{s:'RHP',dias:['SAB'],turno:1}], evitar:['RHP'], titular:['SRM'] },
   'Adriano Fran':    { pode:[{s:'SRM',dias:['DOM']},{s:'SPO',dias:['DOM']},{s:'RHP',dias:['DOM'],turno:2}], titular:['SRM','SPO'] },
   'Joaz':            { pode:[{s:'RHP',dias:['SAB']},{s:'RHP',dias:['DOM'],turno:1}], titular:['RHP'] },
   'Tone':            { pode:[{s:'RHP',dias:['SAB'],turno:2},{s:'RHP',dias:['DOM'],turno:1}], titular:['RHP'] },
   'Rodolfo':         { pode:[{s:'RHP',dias:['SAB']},{s:'RHP',dias:['DOM'],turno:1}], titular:['RHP'] },
-  'Bruno':           { pode:[{s:'SRM',dias:['SAB'],turno:1}], titular:['SRM'] },
+  'Bruno':           { pode:[{s:'SRM',dias:['SAB']}], titular:['SRM'] },
   'Diego':           { pode:[{s:'RHP',dias:['SAB']},{s:'RHP',dias:['DOM'],turno:1}], titular:['RHP'] },
   'Paulo Andre':     { pode:[{s:'SBV',dias:['SAB']}], titular:['SBV'] },
   'George':          { pode:[{s:'SPO',dias:['DOM']},{s:'RHP',dias:['DOM'],turno:2}], titular:['SPO','RHP'] },
   'Durval':          { pode:[{s:'NTF',dias:['SAB']},{s:'RHP',dias:['DOM'],turno:2},{s:'NTF',dias:['DOM']}], titular:['RHP','NTF'] },
-  'Luciano':         { pode:[{s:'SRM',dias:['SAB'],turno:1},{s:'SRM',dias:['SAB','DOM'],turno:2},{s:'SPO',dias:['SAB','DOM']},{s:'RHP',dias:['SAB'],turno:1},{s:'ERM',dias:['SAB']},{s:'TRF',dias:['SAB']}], titular:['SPO','SRM'] },
-  'Laercio':         { pode:[{s:'TRF',dias:['SAB'],turno:1}], titular:['TRF'], fixo:true },
-  'Marcelo':         { pode:[{s:'TRF',dias:['SAB'],turno:2}], titular:['TRF'], fixo:true },
-  'Adriano Rog':     { pode:[{s:'ERM',dias:['SAB']}], titular:['ERM'], fixo:true },
+  'Luciano':         { pode:[{s:'SRM',dias:['SAB','DOM']},{s:'SPO',dias:['SAB','DOM']},{s:'RHP',dias:['SAB'],turno:1}], titular:['SPO','SRM'] },
+  'Laercio':         { pode:[{s:'SRM',dias:['SAB','DOM']}], titular:['SRM'] },
+  'Marcelo':         { pode:[{s:'SRM',dias:['SAB','DOM']}], titular:['SRM'] },
+  'Adriano Rog':     { pode:[], titular:[] },
 };
 
 // Ciclo de cores: a partir de 13/06/2026, verde folga
@@ -9962,12 +9962,10 @@ function geGetCorFDS(sSab){
 
 // Horarios por setor e turno
 var GE_HORARIOS = {
-  SRM: {1:'08:00-17:00', 2:'13:00-22:00', dom:'10:00-21:20'},
+  SRM: {1:'09:20-21:20', dom:'09:20-21:20'},
   RHP: {1:'07:00-19:00', 2:'19:00-07:00'},
-  ERM: {1:'08:00-12:00'},
   SPO: {1:'10:00-21:00'},
   SBV: {1:'08:00-17:00'},
-  TRF: {1:'08:00-12:00', 2:'12:00-17:00'},
   NTF: {1:'22:00-07:00'},
 };
 
@@ -10066,14 +10064,14 @@ async function geCarregarEscalaSalva(ano){
 function geGetSupervisor(sSab){ try{ return localStorage.getItem('geSupFDS_'+sSab)||''; }catch(e){ return ''; } }
 function geSetSupervisor(sSab, nome){ try{ localStorage.setItem('geSupFDS_'+sSab, nome); }catch(e){} }
 
-var GE_CORES = {laranja:'#f59e0b', azul:'#2563eb', verde:'#16a34a', fixo:'#6b7280'};
+var GE_CORES = {laranja:'#f59e0b', azul:'#2563eb', verde:'#16a34a'};
 
 // Ordered list for the vacation table (includes all names from vacation data)
 var GE_FERIAS_TECNICOS = [
   'Giliard','Humberto','Klebson Ramos','Elenildo','Klebson Andrade','Charlington','Rodrigo','Antonio Amaro',
   'Wellington','Alisson','Adriano Francisco','Joaz','Tone','Edvaldo',
   'Bruno','Diego','Paulo Andre','Rodolfo','George','Durval',
-  'Laercio','Marcelo','Adriano Rogerio',
+  'Laercio','Marcelo',
   'Gabriel','Luciano'
 ];
 
@@ -10436,27 +10434,14 @@ function geAlocarPlantoes(sSab, sDom, corFolga, feriasList, dSab, NTF_SAB_INICIO
   }
 
   // --- SABADO ---
-  // TRF fixos sempre
-  if(dispTec('Laercio','SAB','TRF',1)) add('SAB','TRF','Laercio', GE_HORARIOS.TRF[1]);
-  if(dispTec('Marcelo','SAB','TRF',2)) add('SAB','TRF','Marcelo', GE_HORARIOS.TRF[2]);
-  // ERM fixo sempre
-  if(dispTec('Adriano Rog','SAB','ERM',1)) add('SAB','ERM','Adriano Rog', GE_HORARIOS.ERM[1]);
 
-  // SRM sab 1° turno — Bruno titular, subs quando verde folga
+  // SRM sab — posto único 09:20–21:20 — Bruno titular, subs: Luciano, Alisson, Wellington, Humberto, Laercio, Marcelo
   var srm1 = null;
-  var candSRM1 = ['Bruno','Luciano','Alisson','Wellington','Humberto'];
+  var candSRM1 = ['Bruno','Luciano','Alisson','Wellington','Humberto','Laercio','Marcelo'];
   for(var i1=0;i1<candSRM1.length;i1++){
     if(dispTec(candSRM1[i1],'SAB','SRM',1)){ srm1=candSRM1[i1]; break; }
   }
   add('SAB','SRM',srm1||'', GE_HORARIOS.SRM[1]);
-
-  // SRM sab 2° turno — Humberto titular, subs: Wellington, Alisson, Luciano
-  var srm2 = null;
-  if(dispTec('Humberto','SAB','SRM',2)) srm2='Humberto';
-  else if(dispTec('Wellington','SAB','SRM',2)) srm2='Wellington';
-  else if(dispTec('Alisson','SAB','SRM',2)) srm2='Alisson';
-  else if(dispTec('Luciano','SAB','SRM',2)) srm2='Luciano';
-  if(srm2) add('SAB','SRM',srm2, GE_HORARIOS.SRM[2]);
 
   // SBV sab — Paulo Andre titular
   var sbv = null;
@@ -10503,10 +10488,13 @@ function geAlocarPlantoes(sSab, sDom, corFolga, feriasList, dSab, NTF_SAB_INICIO
   add('SAB','RHP',rhp2||'', GE_HORARIOS.RHP[2]);
 
   // --- DOMINGO ---
-  // SRM dom — Klebson Andrade titular, sub: Luciano
+  // SRM dom — posto único 09:20–21:20 — Klebson Andrade titular, subs: Luciano, Adriano Fran, Laercio, Marcelo
   var srmD = null;
   if(dispTec('Klebson Andrade','DOM','SRM',1)) srmD='Klebson Andrade';
-  else if(dispTec('Luciano','DOM','SRM',2)) srmD='Luciano';
+  else if(dispTec('Luciano','DOM','SRM',1)) srmD='Luciano';
+  else if(dispTec('Adriano Fran','DOM','SRM',1)) srmD='Adriano Fran';
+  else if(dispTec('Laercio','DOM','SRM',1)) srmD='Laercio';
+  else if(dispTec('Marcelo','DOM','SRM',1)) srmD='Marcelo';
   add('DOM','SRM',srmD||'', GE_HORARIOS.SRM.dom);
 
   // SPO dom — Klebson Andrade (alternativa), Adriano Fran, George, Luciano
@@ -10544,8 +10532,8 @@ function geAlocarPlantoes(sSab, sDom, corFolga, feriasList, dSab, NTF_SAB_INICIO
 
 function geRenderEscala(semanas, ano){
   var grid = document.getElementById('geGridEscala');
-  var setores = ['SRM','RHP','ERM','SPO','SBV','TRF','NTF'];
-  var coresSetor = {SRM:'#1d4ed8',RHP:'#2563eb',ERM:'#16a34a',SPO:'#f59e0b',SBV:'#d97706',TRF:'#6b7280',NTF:'#1e293b'};
+  var setores = ['SRM','RHP','SPO','SBV','NTF'];
+  var coresSetor = {SRM:'#1d4ed8',RHP:'#2563eb',SPO:'#f59e0b',SBV:'#d97706',NTF:'#1e293b'};
   var hoje = new Date();
   var mesAtual = hoje.getFullYear()===ano ? hoje.getMonth() : -1;
   var nomesMes = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
@@ -10663,7 +10651,6 @@ function geRenderEscala(semanas, ano){
   html += '<span style="font-size:.72rem;color:#888;display:flex;align-items:center;gap:.35rem;"><span style="width:8px;height:8px;border-radius:50%;background:#f59e0b;display:inline-block;"></span>Laranja</span>';
   html += '<span style="font-size:.72rem;color:#888;display:flex;align-items:center;gap:.35rem;"><span style="width:8px;height:8px;border-radius:50%;background:#2563eb;display:inline-block;"></span>Azul</span>';
   html += '<span style="font-size:.72rem;color:#888;display:flex;align-items:center;gap:.35rem;"><span style="width:8px;height:8px;border-radius:50%;background:#16a34a;display:inline-block;"></span>Verde</span>';
-  html += '<span style="font-size:.72rem;color:#888;display:flex;align-items:center;gap:.35rem;"><span style="width:8px;height:8px;border-radius:50%;background:#6b7280;display:inline-block;"></span>Fixo</span>';
   html += '</div>';
 
   grid.innerHTML = html;
@@ -10672,9 +10659,9 @@ function geRenderEscala(semanas, ano){
 function geRenderPainelTecnicos(corFolga){
   var el = document.getElementById('painelTecnicosConteudo');
   if(!el) return;
-  var grupos = ['laranja','azul','verde','fixo'];
-  var nomes = {laranja:'LARANJA', azul:'AZUL', verde:'VERDE', fixo:'FIXO'};
-  var cores = {laranja:'#f59e0b', azul:'#2563eb', verde:'#16a34a', fixo:'#6b7280'};
+  var grupos = ['laranja','azul','verde'];
+  var nomes = {laranja:'LARANJA', azul:'AZUL', verde:'VERDE'};
+  var cores = {laranja:'#f59e0b', azul:'#2563eb', verde:'#16a34a'};
   var html = '<div style="font-size:.75rem;font-weight:700;color:#4ade80;letter-spacing:.06em;margin-bottom:.75rem;">T\u00c9CNICOS</div>';
   grupos.forEach(function(g){
     html += '<div style="margin-bottom:.6rem;">';
